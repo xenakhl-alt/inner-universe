@@ -150,7 +150,27 @@ function GlassSculpture({ detail }: { detail: Detail }) {
         <sphereGeometry args={[1, 12, 12]} />
         <meshPhysicalMaterial {...glass} />
       </mesh>
+      <Roots />
       <Garden detail={detail} />
+    </group>
+  );
+}
+
+function Roots() {
+  const stems: [number, number, number][] = [
+    [0.04, 0.35, 0.7],
+    [-0.07, -0.45, 0.9],
+    [0.09, 0.2, 0.55],
+    [-0.02, 0.7, 1.15],
+  ];
+  return (
+    <group>
+      {stems.map(([x, tilt, height], index) => (
+        <mesh key={index} position={[x, height * 0.42, 0.03]} rotation={[0.1, 0, tilt]}>
+          <cylinderGeometry args={[0.01, 0.018, height, 5]} />
+          <meshStandardMaterial color="#145444" emissive="#65f5e3" emissiveIntensity={0.45} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -244,10 +264,10 @@ function World({ detail }: { detail: Detail }) {
   const trees = detail === "high" ? 7 : 4;
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-        <circleGeometry args={[18, 48]} />
-        <meshStandardMaterial color="#070b12" metalness={0.72} roughness={0.28} />
-      </mesh>
+      <Water />
+      <Mountains />
+      <Celestial />
+      <Islands />
       {Array.from({ length: trees }, (_, i) => {
         const a = (i / trees) * Math.PI * 2 + 0.4;
         const r = 5.2 + (i % 3) * 0.7;
@@ -264,16 +284,6 @@ function World({ detail }: { detail: Detail }) {
           </group>
         );
       })}
-      {[
-        [2.4, 3.1, -1.6],
-        [-3.1, 3.6, 1.2],
-        [0.6, 4.1, 3.3],
-      ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]} scale={[1.3, 0.18, 0.9]}>
-          <icosahedronGeometry args={[0.7, 0]} />
-          <meshStandardMaterial color="#1c2438" emissive="#65f5e3" emissiveIntensity={0.08} />
-        </mesh>
-      ))}
       <points ref={motes} geometry={field}>
         <pointsMaterial color="#dcc59a" size={0.03} transparent opacity={0.55} depthWrite={false} />
       </points>
@@ -281,6 +291,103 @@ function World({ detail }: { detail: Detail }) {
       <Butterflies detail={detail} />
       <Waterfall detail={detail} />
       <Rays />
+    </group>
+  );
+}
+
+function Water() {
+  const mat = useRef<THREE.ShaderMaterial>(null);
+  useFrame(({ clock }) => {
+    if (mat.current) mat.current.uniforms.uTime.value = sceneState.reduced ? 0 : clock.elapsedTime;
+  });
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+      <circleGeometry args={[18, 64]} />
+      <shaderMaterial
+        ref={mat}
+        uniforms={{ uTime: { value: 0 } }}
+        vertexShader={`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
+        fragmentShader={`varying vec2 vUv; uniform float uTime;
+          void main(){
+            vec2 p = vUv - 0.5;
+            float r = length(p);
+            float wave = sin(r * 48.0 - uTime * 1.4) * 0.5 + 0.5;
+            vec3 deep = vec3(0.03, 0.05, 0.08);
+            vec3 sheen = vec3(0.40, 0.96, 0.89);
+            vec3 c = mix(deep, sheen, wave * 0.18 * (1.0 - smoothstep(0.15, 0.5, r)));
+            gl_FragColor = vec4(c, 1.0);
+          }`}
+      />
+    </mesh>
+  );
+}
+
+function Mountains() {
+  const peaks = [
+    [-9, 1.2, -7, 2.4],
+    [8, 1.6, -8, 2.8],
+    [-7, 0.9, 8, 2.1],
+    [10, 1.1, 6, 2.2],
+  ];
+  return (
+    <group>
+      {peaks.map(([x, y, z, s], index) => (
+        <mesh key={index} position={[x, y, z]}>
+          <coneGeometry args={[s, s * 1.8, 5]} />
+          <meshStandardMaterial color="#17112e" emissive="#65f5e3" emissiveIntensity={0.04} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Celestial() {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    if (!ref.current) return;
+    const t = sceneState.follow ? sceneState.target : 0.16;
+    const angle = -0.6 + t * 1.6;
+    ref.current.position.set(Math.cos(angle) * 14, 5.5 + t * 3.2, Math.sin(angle) * 14);
+    const mat = ref.current.material as THREE.MeshStandardMaterial;
+    mat.emissive.set(t > 0.72 ? "#dcc59a" : "#c9d4ea");
+    mat.emissiveIntensity = 0.35 + t * 0.8;
+  });
+  return (
+    <mesh ref={ref}>
+      <sphereGeometry args={[0.62, 24, 24]} />
+      <meshStandardMaterial color="#f2f7ff" emissive="#c9d4ea" emissiveIntensity={0.5} />
+    </mesh>
+  );
+}
+
+const ISLANDS: [number, number, number][] = [
+  [2.4, 3.1, -1.6],
+  [-3.1, 3.6, 1.2],
+  [0.6, 4.1, 3.3],
+];
+
+function Islands() {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!group.current || sceneState.reduced) return;
+    const time = clock.elapsedTime;
+    group.current.children.forEach((child, index) => {
+      const home = ISLANDS[index];
+      child.position.set(
+        home[0] + Math.sin(time * 0.22 + index) * 0.28,
+        home[1] + Math.cos(time * 0.16 + index) * 0.14,
+        home[2] + Math.sin(time * 0.18 + index * 1.3) * 0.18,
+      );
+    });
+  });
+  return (
+    <group ref={group}>
+      {ISLANDS.map((home, index) => (
+        <mesh key={index} position={home} scale={[1.3, 0.18, 0.9]}>
+          <icosahedronGeometry args={[0.7, 0]} />
+          <meshStandardMaterial color="#1c2438" emissive="#65f5e3" emissiveIntensity={0.12} />
+        </mesh>
+      ))}
     </group>
   );
 }
