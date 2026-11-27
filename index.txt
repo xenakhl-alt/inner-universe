@@ -1,0 +1,22 @@
+1:"$Sreact.fragment"
+2:I[8045,["619","static/chunks/619-ba102abea3e3d0e4.js","177","static/chunks/app/layout-b420c2e51a1b502c.js"],"Shell"]
+3:I[9766,[],""]
+4:I[8924,[],""]
+5:I[2619,["619","static/chunks/619-ba102abea3e3d0e4.js","345","static/chunks/app/not-found-a972c725e593d9c4.js"],""]
+6:I[1959,[],"ClientPageRoot"]
+7:I[7322,["974","static/chunks/app/page-93c0e6c65ea064dc.js"],"default"]
+a:I[4431,[],"OutletBoundary"]
+c:I[5278,[],"AsyncMetadataOutlet"]
+e:I[4431,[],"ViewportBoundary"]
+10:I[4431,[],"MetadataBoundary"]
+11:"$Sreact.suspense"
+13:I[7150,[],""]
+:HL["/inner-universe/_next/static/css/9a6346c3373c985c.css","style"]
+0:{"P":null,"b":"XJwf50pwnox7sbEUNvKl7","p":"/inner-universe","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/inner-universe/_next/static/css/9a6346c3373c985c.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ru","className":"__variable_2452c1 __variable_57f088","children":["$","body",null,{"children":["$","$L2",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","article",null,{"className":"sheet","children":[["$","p",null,{"className":"kicker","children":"404"}],["$","h1",null,{"children":"Эта тропа не выросла"}],["$","p",null,{"className":"lead","children":"Такой страницы нет. Можно вернуться к скульптуре."}],["$","$L5",null,{"className":"cta","href":"/ru/","children":"На главную"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$L6",null,{"Component":"$7","searchParams":{},"params":{},"promises":["$@8","$@9"]}],null,["$","$La",null,{"children":["$Lb",["$","$Lc",null,{"promise":"$@d"}]]}]]}],{},null,false]},null,false],["$","$1","h",{"children":[null,[["$","$Le",null,{"children":"$Lf"}],null],["$","$L10",null,{"children":["$","div",null,{"hidden":true,"children":["$","$11",null,{"fallback":null,"children":"$L12"}]}]}]]}],false]],"m":"$undefined","G":["$13",[]],"s":false,"S":true}
+8:{}
+9:"$0:f:0:1:2:children:1:props:children:0:props:params"
+f:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+b:null
+14:I[622,[],"IconMark"]
+d:{"metadata":[["$","title","0",{"children":"Ксения Хлыстова — Вселенная внутри"}],["$","meta","1",{"name":"description","content":"Пространство психолога Ксении Хлыстовой."}],["$","link","2",{"rel":"icon","href":"/inner-universe/icon.svg?58be169d8cb7e188","type":"image/svg+xml","sizes":"any"}],["$","$L14","3",{}]],"error":null,"digest":"$undefined"}
+12:"$d:metadata"

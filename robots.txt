@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://xenakhl-alt.github.io/inner-universe/sitemap.xml
