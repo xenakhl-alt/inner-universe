@@ -73,7 +73,11 @@ function Lights() {
     fill.current?.color.set(p.fill);
     gold.current?.color.set(p.gold);
     const fog = scene.fog as THREE.FogExp2 | undefined;
-    if (fog) fog.color.set(p.fog);
+    if (fog) {
+      fog.color.set(p.fog);
+      const t = sceneState.follow ? sceneState.target : 0.16;
+      fog.density = 0.04 + t * 0.03;
+    }
   });
   return (
     <>
@@ -88,14 +92,14 @@ function Lights() {
 function gownPoints() {
   const pairs: [number, number][] = [
     [0.02, 0],
-    [0.62, 0.02],
-    [0.78, 0.2],
-    [0.5, 0.58],
-    [0.34, 0.9],
-    [0.46, 1.2],
-    [0.3, 1.42],
-    [0.16, 1.56],
-    [0.11, 1.64],
+    [0.5, 0.02],
+    [0.7, 0.22],
+    [0.42, 0.62],
+    [0.24, 0.98],
+    [0.3, 1.24],
+    [0.22, 1.46],
+    [0.1, 1.58],
+    [0.07, 1.66],
   ];
   return pairs.map(([x, y]) => new THREE.Vector2(x, y));
 }
@@ -130,24 +134,36 @@ function GlassSculpture({ detail }: { detail: Detail }) {
       <mesh ref={gown} geometry={gownGeo} castShadow>
         <meshPhysicalMaterial {...glass} />
       </mesh>
-      <mesh position={[0, 1.78, 0]} scale={[0.23, 0.28, 0.24]}>
+      <mesh position={[0, 1.86, 0.02]} scale={[0.16, 0.2, 0.17]}>
         <sphereGeometry args={[1, 32, 24]} />
         <meshPhysicalMaterial {...glass} />
       </mesh>
-      <mesh position={[0, 1.58, 0]}>
-        <cylinderGeometry args={[0.07, 0.09, 0.16, 16]} />
+      <mesh position={[0, 1.68, 0]}>
+        <cylinderGeometry args={[0.055, 0.07, 0.22, 16]} />
         <meshPhysicalMaterial {...glass} />
       </mesh>
-      <mesh position={[0.07, 1.8, 0.2]} rotation={[0.4, 0.2, 0.4]}>
-        <torusGeometry args={[0.045, 0.006, 8, 18, Math.PI]} />
+      <mesh position={[0, 1.84, -0.08]} scale={[0.17, 0.22, 0.1]}>
+        <sphereGeometry args={[1, 24, 16]} />
+        <meshPhysicalMaterial {...glass} />
+      </mesh>
+      <mesh position={[0.045, 1.88, 0.14]} rotation={[0.35, 0.15, 0.25]}>
+        <torusGeometry args={[0.028, 0.004, 8, 16, Math.PI]} />
         <meshStandardMaterial color="#1a1030" roughness={0.4} />
       </mesh>
-      <mesh position={[-0.07, 1.8, 0.2]} rotation={[0.4, -0.2, -0.4]}>
-        <torusGeometry args={[0.045, 0.006, 8, 18, Math.PI]} />
+      <mesh position={[-0.045, 1.88, 0.14]} rotation={[0.35, -0.15, -0.25]}>
+        <torusGeometry args={[0.028, 0.004, 8, 16, Math.PI]} />
         <meshStandardMaterial color="#1a1030" roughness={0.4} />
       </mesh>
-      <mesh position={[0, 1.74, 0.22]} scale={[0.035, 0.05, 0.04]}>
-        <sphereGeometry args={[1, 12, 12]} />
+      <mesh position={[0, 1.82, 0.16]} scale={[0.018, 0.028, 0.02]}>
+        <sphereGeometry args={[1, 10, 10]} />
+        <meshPhysicalMaterial {...glass} />
+      </mesh>
+      <mesh position={[-0.18, 1.18, 0.04]} rotation={[0.12, 0, 0.16]}>
+        <capsuleGeometry args={[0.028, 0.52, 4, 8]} />
+        <meshPhysicalMaterial {...glass} />
+      </mesh>
+      <mesh position={[0.18, 1.18, 0.04]} rotation={[0.12, 0, -0.16]}>
+        <capsuleGeometry args={[0.028, 0.52, 4, 8]} />
         <meshPhysicalMaterial {...glass} />
       </mesh>
       <Roots />
@@ -242,6 +258,115 @@ function Fireflies({ detail }: { detail: Detail }) {
   );
 }
 
+function Grove({ detail }: { detail: Detail }) {
+  const canopy = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: "#176b58", emissive: new THREE.Color("#65f5e3"), emissiveIntensity: 0.25, roughness: 0.6 }),
+    [],
+  );
+  const count = detail === "high" ? 9 : 5;
+  const spots = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const angle = (i / count) * Math.PI * 2 + 0.35;
+        const radius = 4.6 + (i % 3) * 0.85;
+        return [Math.cos(angle) * radius, Math.sin(angle) * radius, 1.05 + (i % 2) * 0.4] as const;
+      }),
+    [count],
+  );
+  useFrame(() => {
+    const t = sceneState.follow ? sceneState.target : 0.16;
+    canopy.emissiveIntensity = sceneState.reduced ? 0.2 : 0.12 + t * 1.05;
+  });
+  return (
+    <group>
+      {spots.map(([x, z, height], index) => (
+        <group key={index} position={[x, 0, z]}>
+          <mesh position={[0, height * 0.42, 0]}>
+            <cylinderGeometry args={[0.035, 0.07, height, 5]} />
+            <meshStandardMaterial color="#101c16" />
+          </mesh>
+          <mesh position={[0, height, 0]} material={canopy}>
+            <icosahedronGeometry args={[0.4 + (index % 3) * 0.1, 0]} />
+          </mesh>
+          <mesh position={[0.16, height + 0.18, 0.04]}>
+            <icosahedronGeometry args={[0.2, 0]} />
+            <meshStandardMaterial color="#214e44" emissive="#e8a8c5" emissiveIntensity={0.18} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function Streams({ detail }: { detail: Detail }) {
+  const ref = useRef<THREE.Points>(null);
+  const count = detail === "high" ? 220 : 70;
+  const geo = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2 * 3;
+      const radius = 1.05 + (i % 6) * 0.07;
+      pos[i * 3] = Math.cos(angle) * radius;
+      pos[i * 3 + 1] = (i % 36) * 0.09;
+      pos[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return geometry;
+  }, [count]);
+  useFrame((_, delta) => {
+    if (!ref.current || sceneState.reduced) return;
+    const attr = ref.current.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const rise = 0.28 + (sceneState.follow ? sceneState.target : 0.16) * 0.9;
+    for (let i = 0; i < attr.count; i += 1) {
+      let y = attr.getY(i) + delta * rise;
+      if (y > 3.1) y = 0.04;
+      attr.setY(i, y);
+    }
+    attr.needsUpdate = true;
+  });
+  return (
+    <points ref={ref} geometry={geo}>
+      <pointsMaterial color="#b8fff4" size={detail === "high" ? 0.028 : 0.04} transparent opacity={0.7} depthWrite={false} />
+    </points>
+  );
+}
+
+function GroundBlooms({ detail }: { detail: Detail }) {
+  const count = detail === "high" ? 10 : 5;
+  const spots = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const angle = (i / count) * Math.PI * 2 + 0.2;
+        const radius = 1.55 + (i % 3) * 0.38;
+        return {
+          x: Math.cos(angle) * radius,
+          z: Math.sin(angle) * radius,
+          color: i % 2 === 0 ? "#e8a8c5" : "#65f5e3",
+        };
+      }),
+    [count],
+  );
+  return (
+    <group>
+      {spots.map((spot, index) => (
+        <group key={index} position={[spot.x, 0.05, spot.z]}>
+          <mesh>
+            <sphereGeometry args={[0.035, 8, 8]} />
+            <meshStandardMaterial color={spot.color} emissive={spot.color} emissiveIntensity={0.55} />
+          </mesh>
+          {[0, 1, 2, 3, 4].map((petal) => (
+            <mesh key={petal} position={[Math.cos((petal / 5) * Math.PI * 2) * 0.07, 0.01, Math.sin((petal / 5) * Math.PI * 2) * 0.07]} rotation={[-Math.PI / 2.4, 0, 0]}>
+              <circleGeometry args={[0.04, 6]} />
+              <meshBasicMaterial color={spot.color} side={THREE.DoubleSide} transparent opacity={0.72} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function World({ detail }: { detail: Detail }) {
   const motes = useRef<THREE.Points>(null);
   const field = useMemo(() => {
@@ -261,29 +386,15 @@ function World({ detail }: { detail: Detail }) {
   useFrame(({ clock }) => {
     if (motes.current && !sceneState.reduced) motes.current.rotation.y = clock.elapsedTime * 0.02;
   });
-  const trees = detail === "high" ? 7 : 4;
   return (
     <group>
       <Water />
       <Mountains />
       <Celestial />
       <Islands />
-      {Array.from({ length: trees }, (_, i) => {
-        const a = (i / trees) * Math.PI * 2 + 0.4;
-        const r = 5.2 + (i % 3) * 0.7;
-        return (
-          <group key={i} position={[Math.cos(a) * r, 0, Math.sin(a) * r]}>
-            <mesh position={[0, 0.7, 0]}>
-              <cylinderGeometry args={[0.05, 0.09, 1.4, 6]} />
-              <meshStandardMaterial color="#14241c" />
-            </mesh>
-            <mesh position={[0, 1.7, 0]}>
-              <icosahedronGeometry args={[0.55, 1]} />
-              <meshStandardMaterial color="#176b58" emissive="#65f5e3" emissiveIntensity={0.25} />
-            </mesh>
-          </group>
-        );
-      })}
+      <Grove detail={detail} />
+      <Streams detail={detail} />
+      <GroundBlooms detail={detail} />
       <points ref={motes} geometry={field}>
         <pointsMaterial color="#dcc59a" size={0.03} transparent opacity={0.55} depthWrite={false} />
       </points>
