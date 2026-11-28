@@ -101,7 +101,7 @@ button, input, textarea { color: inherit; }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 18vh 8vw 12vh;
+  padding: 18vh 8vw 16vh;
   max-width: 46rem;
 }
 .sheet { margin-left: auto; width: min(46rem, 100%); background: linear-gradient(90deg, rgba(8, 13, 20, 0.15), rgba(8, 13, 20, 0.55)); }
@@ -201,15 +201,20 @@ blockquote { margin: 0; font-family: var(--serif, "Times New Roman"), serif; fon
 }
 .consent {
   position: fixed;
-  left: 1rem;
-  bottom: 1rem;
+  left: 50%;
+  bottom: 0.7rem;
+  transform: translateX(-50%);
   z-index: 5;
-  max-width: 28rem;
-  padding: 1rem;
-  background: rgba(8, 13, 20, 0.72);
+  width: min(40rem, calc(100% - 14rem));
+  padding: 0.55rem 0.8rem;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  background: rgba(8, 13, 20, 0.78);
   border: 1px solid rgba(220, 197, 154, 0.4);
 }
-.consent p { margin: 0 0 0.7rem; }
+.consent p { margin: 0; font-size: 0.82rem; }
+.consent button { flex: none; }
 
 .loader {
   position: fixed;
@@ -220,7 +225,7 @@ blockquote { margin: 0; font-family: var(--serif, "Times New Roman"), serif; fon
   background: #07060f;
   transition: opacity 700ms ease;
 }
-.loader.done { opacity: 0; pointer-events: none; }
+.loader.done { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms; }
 .loader p { letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.78rem; }
 .seed { width: 7rem; height: 9rem; position: relative; margin-bottom: 1rem; }
 .seed i, .seed b {
@@ -322,7 +327,8 @@ blockquote { margin: 0; font-family: var(--serif, "Times New Roman"), serif; fon
   }
   .nav nav.open { display: flex; }
   .langs { grid-column: 2; }
-  .chapter, .sheet { padding: 22vh 6vw 14vh; max-width: none; }
+  .chapter, .sheet { padding: 22vh 6vw 18vh; max-width: none; }
+  .consent { width: calc(100% - 1.4rem); flex-direction: column; align-items: stretch; }
   h1 { font-size: clamp(2.6rem, 14vw, 4.2rem); }
   .topics.tall li { grid-template-columns: 2rem 1fr; }
   .topics.tall em { grid-column: 2; }
