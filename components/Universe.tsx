@@ -196,34 +196,38 @@ function Garden({ detail }: { detail: Detail }) {
   const count = detail === "high" ? 8 : 4;
   const spots = useMemo(
     () => [
-      [0.04, 0.48, 0.06, "#e8a8c5"],
-      [-0.12, 0.72, 0.02, "#dcc59a"],
-      [0.1, 0.96, -0.04, "#c9b6ff"],
-      [-0.02, 1.18, 0.08, "#65f5e3"],
-      [0.08, 0.62, -0.1, "#f2c1d4"],
-      [-0.1, 1.02, 0.05, "#f0d7b0"],
-      [0.0, 1.32, 0.0, "#b7a4ff"],
-      [0.12, 0.84, 0.08, "#9cf3e4"],
+      [0.0, 1.2, 0.1, "#e8a8c5"],
+      [-0.08, 1.02, 0.08, "#dcc59a"],
+      [0.07, 1.36, 0.08, "#c9b6ff"],
+      [-0.04, 0.84, 0.08, "#65f5e3"],
+      [0.09, 1.12, 0.07, "#f2c1d4"],
+      [-0.07, 1.28, 0.08, "#f0d7b0"],
+      [0.02, 0.68, 0.08, "#b7a4ff"],
+      [0.06, 0.92, 0.08, "#9cf3e4"],
     ].slice(0, count),
     [count],
   );
   useFrame(({ clock }) => {
     if (!group.current) return;
-    const open = sceneState.reduced ? 1 : 0.72 + Math.sin(clock.elapsedTime * 0.35) * 0.08 + sceneState.target * 0.22;
-    group.current.scale.setScalar(open);
+    const open = sceneState.reduced ? 1 : 0.86 + Math.sin(clock.elapsedTime * 0.35) * 0.06 + sceneState.target * 0.16;
+    group.current.children.forEach((child) => child.scale.setScalar(open));
   });
   return (
     <group ref={group}>
       {spots.map(([x, y, z, color], i) => (
         <group key={i} position={[Number(x), Number(y), Number(z)]}>
+          <mesh position={[0, -0.08, 0]}>
+            <cylinderGeometry args={[0.004, 0.007, 0.16, 5]} />
+            <meshStandardMaterial color="#145444" emissive="#65f5e3" emissiveIntensity={0.35} />
+          </mesh>
           <mesh>
-            <sphereGeometry args={[0.035, 10, 10]} />
-            <meshStandardMaterial color={String(color)} emissive={String(color)} emissiveIntensity={0.8} />
+            <sphereGeometry args={[0.09, 12, 10]} />
+            <meshStandardMaterial color={String(color)} emissive={String(color)} emissiveIntensity={2.4} />
           </mesh>
           {[0, 1, 2, 3, 4].map((p) => (
-            <mesh key={p} position={[Math.cos((p / 5) * Math.PI * 2) * 0.05, 0.01, Math.sin((p / 5) * Math.PI * 2) * 0.05]} scale={[0.045, 0.02, 0.07]}>
+            <mesh key={p} position={[Math.cos((p / 5) * Math.PI * 2) * 0.11, 0.012, Math.sin((p / 5) * Math.PI * 2) * 0.11]} scale={[0.12, 0.04, 0.16]}>
               <sphereGeometry args={[1, 8, 6]} />
-              <meshStandardMaterial color={String(color)} emissive={String(color)} emissiveIntensity={0.35} transparent opacity={0.9} />
+              <meshStandardMaterial color={String(color)} emissive={String(color)} emissiveIntensity={1.4} transparent opacity={0.95} />
             </mesh>
           ))}
         </group>
@@ -285,12 +289,12 @@ function Grove({ detail }: { detail: Detail }) {
             <cylinderGeometry args={[0.035, 0.07, height, 5]} />
             <meshStandardMaterial color="#101c16" />
           </mesh>
-          <mesh position={[0, height, 0]} material={canopy}>
-            <icosahedronGeometry args={[0.4 + (index % 3) * 0.1, 0]} />
+          <mesh position={[0, height, 0]} material={canopy} scale={[1.2, 0.7, 1.05]}>
+            <sphereGeometry args={[0.46 + (index % 3) * 0.08, detail === "high" ? 18 : 10, 12]} />
           </mesh>
-          <mesh position={[0.16, height + 0.18, 0.04]}>
-            <icosahedronGeometry args={[0.2, 0]} />
-            <meshStandardMaterial color="#214e44" emissive="#e8a8c5" emissiveIntensity={0.18} />
+          <mesh position={[0.2, height + 0.16, 0.06]} scale={[0.75, 0.55, 0.7]}>
+            <sphereGeometry args={[0.28, detail === "high" ? 14 : 8, 10]} />
+            <meshStandardMaterial color="#214e44" emissive="#e8a8c5" emissiveIntensity={0.22} />
           </mesh>
         </group>
       ))}
